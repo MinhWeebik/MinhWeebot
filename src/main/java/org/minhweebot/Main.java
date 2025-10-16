@@ -1,6 +1,7 @@
 package org.minhweebot;
 
 import com.google.gson.Gson;
+import io.javalin.Javalin;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import net.dv8tion.jda.api.OnlineStatus;
@@ -60,6 +61,16 @@ public class Main {
     public static void main(String[] args) {
         try {
             new Main();
+            Javalin webServer = Javalin.create().start(8080);
+
+            // Tell the server what to do when someone visits the main page ("/")
+            webServer.get("/", ctx -> {
+                // It will simply reply with a confirmation message.
+                // This is what UptimeRobot will see.
+                ctx.result("MinhWeebot is alive and running!");
+            });
+
+            log.info("Keep-alive web server started successfully on port 8080.");
         } catch (Exception e) {
             log.error("An exception occurred while starting the bot:", e);
         }
