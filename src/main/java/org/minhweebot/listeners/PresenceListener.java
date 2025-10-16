@@ -22,7 +22,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-
+import net.dv8tion.jda.api.entities.Activity;
+import net.dv8tion.jda.api.entities.RichPresence;
 @Log4j2
 public class PresenceListener extends ListenerAdapter {
     private final Cache<String, Boolean> recentlyProcessed = CacheBuilder.newBuilder()
@@ -113,20 +114,36 @@ public class PresenceListener extends ListenerAdapter {
             EmbedBuilder embed = new EmbedBuilder();
             embed.setColor(Color.GREEN);
             String activityType = "";
+            String activityDetails = "";
+
             if(newActivity.getType() == Activity.ActivityType.LISTENING)
             {
-                activityType = " Đang nghe";
+                activityType = " đang nghe";
+                // Check if the activity is a Rich Presence activity (like Spotify)
+                if (newActivity.isRich() && newActivity.asRichPresence() != null) {
+                    RichPresence richPresence = newActivity.asRichPresence();
+                    // For Spotify, getDetails() is the song name and getState() is the artist(s)
+                    if (richPresence.getDetails() != null && richPresence.getState() != null) {
+                        activityDetails = richPresence.getDetails() + " bởi " + richPresence.getState() + " trên " + newActivity.getName();
+                    } else {
+                        activityDetails = newActivity.getName();
+                    }
+                } else {
+                    activityDetails = newActivity.getName();
+                }
             }
             else if(newActivity.getType() == Activity.ActivityType.STREAMING)
             {
-                activityType = " Đang stream";
+                activityType = " đang stream";
+                activityDetails = newActivity.getName();
             }
             else
             {
-                activityType = " Đang chơi";
+                activityType = " đang chơi";
+                activityDetails = newActivity.getName();
             }
             embed.setTitle(member.getUser().getName() + activityType);
-            embed.setDescription(newActivity.getName());
+            embed.setDescription(activityDetails);
             embed.setThumbnail(member.getEffectiveAvatarUrl());
             for(Long id : memberToDm)
             {
