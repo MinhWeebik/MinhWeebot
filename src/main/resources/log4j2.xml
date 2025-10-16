@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+    <Appenders>
+        <!-- Console Appender: This logs messages to your terminal/console -->
+        <Console name="Console" target="SYSTEM_OUT">
+            <!--
+                PatternLayout defines the format of the log message.
+                %d{HH:mm:ss.SSS} = Time
+                %highlight{%-5level} = Log level (INFO, DEBUG, etc.) with color
+                %logger{36} = The name of the logger (e.g., the class name)
+                %msg%n%throwable = The actual log message, a newline, and any exception stack trace
+            -->
+            <PatternLayout pattern="%d{HH:mm:ss.SSS} %highlight{%-5level}{STYLE=Logback} [%t] %logger{36} - %msg%n%throwable"/>
+        </Console>
+    </Appenders>
+
+    <Loggers>
+        <!--
+            Root Logger: This is the default logger for your entire application.
+            We set its level to "info", meaning it will show INFO, WARN, ERROR, and FATAL messages.
+            It sends its output to the "Console" appender defined above.
+        -->
+        <Root level="info">
+            <AppenderRef ref="Console"/>
+        </Root>
+
+        <!--
+            You can define specific log levels for different libraries.
+            For example, JDA's core components can be very noisy on the DEBUG level.
+            This is useful for debugging specific parts of your bot or other libraries.
+            The below line sets the logging level for all classes in the "net.dv8tion.jda" package to "info".
+        -->
+        <Logger name="net.dv8tion.jda" level="info" additivity="false">
+            <AppenderRef ref="Console"/>
+        </Logger>
+    </Loggers>
+</Configuration>
